@@ -1,0 +1,9 @@
+
+{
+  "appId": "com.finanzaspersonales.inteligentes",
+  "appName": "Finanzas Inteligentes",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
