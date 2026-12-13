@@ -1,0 +1,17 @@
+
+{
+  "name": "finanzas-inteligentes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación personal Finanzas Inteligentes",
+  "scripts": {
+    "build:android": "mkdir -p www && cp index.html www/index.html && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
