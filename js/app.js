@@ -476,6 +476,7 @@ async function restoreCloudOnOpen() {
 
     await syncAccounts(session.user.id);
     await syncMovements(session.user.id);
+    await loadCreditCards();
   } catch (e) {
     authMessage('Error al recuperar datos: ' + e.message);
   }
