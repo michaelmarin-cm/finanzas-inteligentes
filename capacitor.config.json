@@ -1,6 +1,6 @@
 
 {
-  "appId": "com.finanzaspersonales.inteligentes",
+  "appId": "com.finanzaspersonales.inteligentes.v2",
   "appName": "Finanzas Inteligentes",
   "webDir": "www",
   "android": {
