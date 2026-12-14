@@ -415,6 +415,7 @@ async function signIn() {
       const { data: { user } } = await sbClient.auth.getUser();
       if (user) await syncAccounts(user.id);
       if (user) await syncMovements(user.id);
+    if (user) await loadCreditCards();
     } catch (e) {
       authMessage('Error al sincronizar: ' + e.message);
     }
