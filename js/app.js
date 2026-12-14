@@ -481,3 +481,85 @@ async function restoreCloudOnOpen() {
 }
 
 restoreCloudOnOpen();
+async function saveCreditCard() {
+  const bank = document.getElementById('ccBank').value.trim();
+  const cardName = document.getElementById('ccName').value.trim();
+  const creditLimit = Number(document.getElementById('ccLimit').value);
+  const closingDay = Number(document.getElementById('ccClosing').value);
+  const dueDay = Number(document.getElementById('ccDue').value);
+
+  if (!bank || !cardName || creditLimit <= 0 ||
+      closingDay < 1 || closingDay > 31 ||
+      dueDay < 1 || dueDay > 31) {
+    alert('Completa todos los datos correctamente.');
+    return;
+  }
+
+  try {
+    const { data: { user }, error: userError } =
+      await sbClient.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error('Inicia sesión nuevamente.');
+
+    const { error } = await sbClient.from('credit_cards').insert({
+      user_id: user.id,
+      bank,
+      card_name: cardName,
+      credit_limit: creditLimit,
+      currency: 'COP',
+      closing_day: closingDay,
+      due_day: dueDay
+    });
+
+    if (error) throw error;
+
+    alert('¡Tarjeta guardada correctamente!');
+    document.getElementById('ccBank').value = '';
+    document.getElementById('ccName').value = '';
+    document.getElementById('ccLimit').value = '';
+    document.getElementById('ccClosing').value = '';
+    document.getElementById('ccDue').value = '';
+
+    await loadCreditCards();
+  } catch (error) {
+    alert('No se pudo guardar la tarjeta: ' + error.message);
+  }
+}
+
+async function loadCreditCards() {
+  try {
+    const { data: { user }, error: userError } =
+      await sbClient.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) return;
+
+    const { data: cards, error } = await sbClient
+      .from('credit_cards')
+      .select('id, bank, card_name, credit_limit, currency, closing_day, due_day')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    document.getElementById('creditCardsList').innerHTML =
+      cards.length
+        ? cards.map(card => `
+          <div class="account">
+            <div>
+              <b>${esc(card.bank)} · ${esc(card.card_name)}</b>
+              <div class="muted" style="font-size:12px">
+                Cupo: ${fmt(Number(card.credit_limit), card.currency)}
+                · Corte: día ${card.closing_day}
+                · Pago: día ${card.due_day}
+              </div>
+            </div>
+          </div>
+        `).join('')
+        : '<div class="empty">Todavía no tienes tarjetas registradas.</div>';
+  } catch (error) {
+    document.getElementById('creditCardsList').textContent =
+      'Error al cargar tarjetas: ' + error.message;
+  }
+}
