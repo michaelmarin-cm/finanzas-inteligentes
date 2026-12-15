@@ -565,3 +565,45 @@ async function loadCreditCards() {
       'Error al cargar tarjetas: ' + error.message;
   }
 }
+async function saveCreditCardPurchase() {
+  const cardId = document.getElementById('ccPurchaseCard').value;
+  const description = document.getElementById('ccPurchaseDescription').value.trim();
+  const amount = Number(document.getElementById('ccPurchaseAmount').value);
+  const purchaseDate = document.getElementById('ccPurchaseDate').value;
+
+  if (!cardId || !description || amount <= 0 || !purchaseDate) {
+    alert('Completa todos los datos de la compra.');
+    return;
+  }
+
+  try {
+    const { data: { user }, error: userError } =
+      await sbClient.auth.getUser();
+
+    if (userError) throw userError;
+    if (!user) throw new Error('Inicia sesión nuevamente.');
+
+    const { error } = await sbClient
+      .from('credit_card_purchases')
+      .insert({
+        user_id: user.id,
+        credit_card_id: cardId,
+        description,
+        amount,
+        purchase_date: purchaseDate
+      });
+
+    if (error) throw error;
+
+    alert('¡Compra guardada correctamente!');
+
+    document.getElementById('ccPurchaseDescription').value = '';
+    document.getElementById('ccPurchaseAmount').value = '';
+    document.getElementById('ccPurchaseDate').value = '';
+
+    await loadCreditCards();
+
+  } catch (error) {
+    alert('Error al guardar la compra: ' + error.message);
+  }
+}
