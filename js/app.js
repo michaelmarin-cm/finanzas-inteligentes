@@ -529,7 +529,7 @@ async function saveCreditCard() {
   }
 }
 
-async function loadCreditCards() {
+ async function loadCreditCards() {
   try {
     const { data: { user }, error: userError } =
       await sbClient.auth.getUser();
@@ -545,21 +545,52 @@ async function loadCreditCards() {
 
     if (error) throw error;
 
+    const { data: purchases, error: purchaseError } = await sbClient
+      .from('credit_card_purchases')
+      .select('credit_card_id, amount')
+      .eq('user_id', user.id);
+
+    if (purchaseError) throw purchaseError;
+
+    const totals = {};
+    purchases.forEach(p => {
+      totals[p.credit_card_id] =
+        (totals[p.credit_card_id] || 0) + Number(p.amount);
+    });
+
+    const selector = document.getElementById('ccPurchaseCard');
+
+    if (selector) {
+      selector.innerHTML =
+        '<option value="">Selecciona una tarjeta</option>' +
+        cards.map(card =>
+          `<option value="${esc(card.id)}">${esc(card.bank)} · ${esc(card.card_name)}</option>`
+        ).join('');
+    }
+
     document.getElementById('creditCardsList').innerHTML =
       cards.length
-        ? cards.map(card => `
-          <div class="account">
-            <div>
-              <b>${esc(card.bank)} · ${esc(card.card_name)}</b>
-              <div class="muted" style="font-size:12px">
-                Cupo: ${fmt(Number(card.credit_limit), card.currency)}
-                · Corte: día ${card.closing_day}
-                · Pago: día ${card.due_day}
+        ? cards.map(card => {
+          const used = totals[card.id] || 0;
+          const available = Number(card.credit_limit) - used;
+
+          return `
+            <div class="account">
+              <div>
+                <b>${esc(card.bank)} · ${esc(card.card_name)}</b>
+                <div class="muted" style="font-size:12px">
+                  Cupo total: ${fmt(Number(card.credit_limit), card.currency)}
+                  <br>Utilizado: ${fmt(used, card.currency)}
+                  <br>Disponible: ${fmt(available, card.currency)}
+                  <br>Corte: día ${card.closing_day}
+                  · Pago: día ${card.due_day}
+                </div>
               </div>
             </div>
-          </div>
-        `).join('')
+          `;
+        }).join('')
         : '<div class="empty">Todavía no tienes tarjetas registradas.</div>';
+
   } catch (error) {
     document.getElementById('creditCardsList').textContent =
       'Error al cargar tarjetas: ' + error.message;
