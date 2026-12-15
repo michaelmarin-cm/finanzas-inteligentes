@@ -75,6 +75,29 @@
       <h3>Mis tarjetas registradas</h3>
       <div id="creditCardsList"></div>
     </div>
+    <div class="section">
+  <h3>🛒 Registrar compra</h3>
+
+  <div class="card">
+    <label>Tarjeta utilizada</label>
+    <select id="ccPurchaseCard">
+      <option value="">Selecciona una tarjeta</option>
+    </select>
+
+    <label>Descripción de la compra</label>
+    <input id="ccPurchaseDescription" placeholder="Ej. Compra en supermercado">
+
+    <label>Valor de la compra</label>
+    <input id="ccPurchaseAmount" type="number" min="1" step="0.01" placeholder="Valor">
+
+    <label>Fecha de compra</label>
+    <input id="ccPurchaseDate" type="date">
+
+    <button class="primary" onclick="saveCreditCardPurchase()">
+      Guardar compra
+    </button>
+  </div>
+    </div>
   </div>
 </section>
 <section id="movements" class="view"><div class="sectionhead"><h2>Todos los movimientos</h2><button class="link" onclick="openForm()">＋ Agregar</button></div><div class="card" id="allMovements"></div></section>
